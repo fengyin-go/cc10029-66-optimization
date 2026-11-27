@@ -16,7 +16,7 @@ class TeachAwardService(BaseModuleService):
     ACTION_RULES = {"初审申报": "初审通过", "退回补全": "草稿", "上报评审": "已上报"}
     NEGATIVE_ACTIONS = []
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(self, entry_id: int, action: str, remark: str | None = None) -> tuple[dict[str, Any] | None, str]:
         """执行动作，含状态约束。"""
         entry = self.get_entry(entry_id)
         if entry is None:
@@ -37,4 +37,4 @@ class TeachAwardService(BaseModuleService):
             if entry.get("status") in ("初审通过", "已上报"):
                 return None, f"{self.ENTITY} {entry_id} 已经{entry.get('status')}，不可退回补全"
 
-        return super().run_action(entry_id, action)
+        return super().run_action(entry_id, action, remark=remark)

@@ -39,7 +39,7 @@ class MentorPairService(BaseModuleService):
 
         return super().create_entry(values)
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(self, entry_id: int, action: str, remark: str | None = None) -> tuple[dict[str, Any] | None, str]:
         """执行动作，含业务约束和跨模块关联。"""
         entry = self.get_entry(entry_id)
         if entry is None:
@@ -55,4 +55,4 @@ class MentorPairService(BaseModuleService):
             if entry.get("status") not in ("进行中", "待验收"):
                 return None, f"{self.ENTITY} {entry_id} 当前状态为'{entry.get('status')}'，不可终止"
 
-        return super().run_action(entry_id, action)
+        return super().run_action(entry_id, action, remark=remark)

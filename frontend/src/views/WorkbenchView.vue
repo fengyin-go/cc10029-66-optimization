@@ -165,10 +165,26 @@ async function submitCreate() {
   }
 }
 
+// 需要补充说明（remark）的动作：例如指派评议人时要给出评议人姓名
+const REMARK_PROMPTS: Record<string, string> = {
+  指派评议人: '请输入评议人姓名（可补进课程组外的同行）',
+}
+
 async function runAction(action: string, row: EntryRow) {
   errorMessage.value = ''
   try {
-    const result = await applyAction(meta.key, Number(row.id), action)
+    let remark: string | undefined
+    const promptText = REMARK_PROMPTS[action]
+    if (promptText) {
+      const input = window.prompt(promptText)
+      if (input === null) return
+      remark = input.trim()
+      if (!remark) {
+        errorMessage.value = '已取消：该动作需要填写说明信息'
+        return
+      }
+    }
+    const result = await applyAction(meta.key, Number(row.id), action, remark)
     if (!result.ok) throw new Error(result.message)
     await reload()
   } catch (error) {
